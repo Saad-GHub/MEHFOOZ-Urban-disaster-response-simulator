@@ -9,7 +9,7 @@
 .sort { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
 .search-report { padding: 0.65rem 0.9rem; background: var(--route-soft); border-radius: 9px; }
 
-.table-wrap { overflow-x: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--glow); }
+.table-wrap { position: relative; overflow-x: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--glow); }
 table { width: 100%; border-collapse: collapse; }
 th { padding: 0.6rem 0.8rem; text-align: left; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
 td { padding: 0.7rem 0.8rem; border-top: 1px solid var(--line); vertical-align: middle; }

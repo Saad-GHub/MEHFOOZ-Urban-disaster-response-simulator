@@ -84,7 +84,7 @@ export default function IncidentsPage({ state, act, ask, openForm, focusOn }: Pa
         </p>
       ) : (
         <div className="table-wrap">
-          <table>
+          <table className="incident-table">
             <thead>
               <tr>
                 <th>ID</th><th>Type</th><th>Place</th><th>Urgency</th><th>Status</th><th>Time</th>
