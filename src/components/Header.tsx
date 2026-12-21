@@ -30,6 +30,22 @@ const scenarios: { id: string; name: string; about: string; icon: LucideIcon }[]
   { id: 'EMPTY', name: 'Empty city', about: 'No incidents, every road open', icon: Map },
 ]
 
+/** Buttons that load a ready-made city. */
+export function ScenarioList({ onLoad }: { onLoad: (id: string) => void }) {
+  return (
+    <div className="scenario-menu">
+      <h4>Load a scenario</h4>
+      <p className="muted">Hold a button to replace the current city.</p>
+      {scenarios.map(({ id, name, about, icon: Icon }) => (
+        <HoldButton key={id} label={`Load ${name}`} onConfirm={() => onLoad(id)}>
+          <Icon size={20} aria-hidden />
+          <span><b>{name}</b><small>{about}</small></span>
+        </HoldButton>
+      ))}
+    </div>
+  )
+}
+
 interface Props {
   page: Page
   onPage: (page: Page) => void
@@ -94,17 +110,19 @@ export default function Header(props: Props) {
         <button
           className={auto ? 'auto running' : 'auto'}
           aria-pressed={auto}
+          aria-label={auto ? 'Stop auto respond' : 'Auto respond'}
           onClick={onAuto}
           style={{ '--done': progress } as React.CSSProperties}
           title={auto ? `${resolved} of ${state.incidents.length} incidents resolved` : 'Let the simulator respond on its own'}
         >
           <span className="progress-bar" aria-hidden />
           {auto ? <Square size={15} aria-hidden /> : <Play size={16} aria-hidden />}
-          <span>{auto ? `Stop · ${resolved}/${state.incidents.length}` : <>Auto<span className="wide-only"> respond</span></>}</span>
+          <span>{auto ? <><span className="wide-only">Stop · </span>{resolved}/{state.incidents.length}</> : <>Auto<span className="wide-only"> respond</span></>}</span>
         </button>
 
         <PopMenu
           label="Scenarios"
+          className="wide-only"
           align="right"
           button={({ open, toggle }) => (
             <button className="menu-button" aria-expanded={open} onClick={toggle}>
@@ -112,22 +130,11 @@ export default function Header(props: Props) {
             </button>
           )}
         >
-          {(close) => (
-            <div className="scenario-menu">
-              <h4>Load a scenario</h4>
-              <p className="muted">Hold a button to replace the current city.</p>
-              {scenarios.map(({ id, name, about, icon: Icon }) => (
-                <HoldButton key={id} label={`Load ${name}`} onConfirm={() => { close(); act('SCENARIO', id) }}>
-                  <Icon size={20} aria-hidden />
-                  <span><b>{name}</b><small>{about}</small></span>
-                </HoldButton>
-              ))}
-            </div>
-          )}
+          {(close) => <ScenarioList onLoad={(id) => { close(); act('SCENARIO', id) }} />}
         </PopMenu>
 
         <button
-          className={props.replaying ? 'replay-button on' : 'replay-button'}
+          className={props.replaying ? 'replay-button wide-only on' : 'replay-button wide-only'}
           aria-pressed={props.replaying}
           disabled={!props.replaying && state.operations.timeline.events.length < 2}
           title={props.replaying ? 'Leave the replay' : 'Replay: step back through what happened'}
@@ -145,6 +152,7 @@ export default function Header(props: Props) {
           <Undo2 size={18} />
         </button>
         <button
+          className="wide-only"
           disabled={state.redo.length === 0}
           title={state.redo.length ? `Redo: ${state.redo[0]} (Ctrl+Y)` : 'Nothing to redo'}
           aria-label="Redo"

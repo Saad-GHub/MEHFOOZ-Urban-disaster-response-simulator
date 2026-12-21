@@ -24,7 +24,7 @@ const flowFrames = [
 /** Space taken by the panels over the map. */
 function mapPadding(map: Map) {
   const wide = map.getContainer().clientWidth > 860
-  return wide ? { top: 170, bottom: 190, left: 90, right: 460 } : { top: 60, bottom: 60, left: 45, right: 45 }
+  return wide ? { top: 170, bottom: 190, left: 90, right: 460 } : { top: 120, bottom: 60, left: 45, right: 45 }
 }
 
 function showCity(map: Map, places: Location[], duration = 1600) {

@@ -1,0 +1,117 @@
+/* Phones and small tablets: bottom menu, one-row header, cards in a grid */
+.mobile-nav { display: none; }
+
+@media (max-width: 860px) {
+  /* ---- Header ---- */
+  .header { flex-wrap: nowrap; gap: 0.5rem; margin: max(0.5rem, env(safe-area-inset-top)) 0.75rem 0; padding: 0.4rem 0.4rem 0.4rem 0.6rem; border-radius: 18px; }
+  .header nav, .header h1 small, .header-tools .wide-only { display: none; }
+  .header h1 { flex: 1; min-width: 0; gap: 0.5rem; font-size: 1.25rem; }
+  .header h1 img { width: 29px; height: 29px; }
+  .header-tools { gap: 0.25rem; margin-left: 0; }
+  .header-tools > button, .header-tools .pop > button { min-width: 2.4rem; height: 2.5rem; border-radius: 12px; }
+  .header-tools .auto { gap: 0.3rem; padding: 0 0.65rem; }
+  .header-tools .pop { position: static; }
+  .header-tools .pop-menu { top: calc(100% + 0.5rem); left: 0; right: 0; min-width: 0; max-height: calc(100dvh - 10.5rem); overflow-y: auto; border-radius: 18px; }
+
+  /* ---- Bottom menu ---- */
+  .mobile-nav { display: block; }
+  .bottom-bar {
+    position: fixed; z-index: 45; left: 0.75rem; right: 0.75rem; bottom: max(0.6rem, env(safe-area-inset-bottom)); max-width: 34rem; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0.3rem;
+    background: var(--glass-strong); backdrop-filter: blur(18px) saturate(1.4); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow);
+  }
+  .bottom-bar .nav-pill { top: 0.3rem; bottom: 0.3rem; border-radius: 17px; background: var(--tab); }
+  .bottom-bar button {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; min-height: 3.2rem; padding: 0;
+    border: 0; background: none; color: var(--muted); font-size: 0.75rem; font-weight: 500; transition: color 0.2s;
+  }
+  .bottom-bar button[aria-current] { color: var(--on-ink); font-weight: 600; }
+  .bottom-bar .count { position: absolute; top: 0.2rem; left: calc(50% + 0.45rem); min-width: 1.15rem; padding: 0 0.25rem; font-size: 0.72rem; line-height: 1.15rem; }
+
+  /* ---- "More" sheet ---- */
+  .more-backdrop { position: fixed; inset: 0; z-index: 43; background: var(--backdrop); backdrop-filter: blur(3px); animation: fade 0.2s; }
+  .more-sheet {
+    position: fixed; z-index: 44; left: 0.75rem; right: 0.75rem; bottom: calc(max(0.6rem, env(safe-area-inset-bottom)) + 4.4rem); max-width: 34rem; max-height: calc(100dvh - 7rem); margin: 0 auto;
+    display: flex; flex-direction: column; gap: 0.8rem; padding: 1rem; overflow-y: auto;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); animation: sheet-up 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  @keyframes sheet-up { from { opacity: 0; transform: translateY(2.5rem); } }
+  .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .more-tile { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding: 0 0.9rem; border: 1px solid var(--line); border-radius: 14px; background: var(--raise); font-weight: 500; }
+  .more-tile svg { flex: none; color: var(--accent); }
+  .more-tile[aria-current] { background: var(--tab); color: var(--on-ink); }
+  .more-tile[aria-current] svg { color: inherit; }
+  .more-sheet .scenario-menu { padding: 0.8rem 0 0; border-top: 1px solid var(--line); }
+
+  /* ---- Pages ---- */
+  .sheet { padding-top: 4.4rem; }
+  .page { padding: 1rem 0.75rem 7rem; gap: 0.75rem; }
+  .page-title { flex-wrap: wrap; gap: 0.7rem; }
+  .page-title .button-row { flex: 1 1 16rem; }
+  .panel, .stat, .table-wrap { border-radius: 18px; }
+  .panel, .stat { padding: 1rem; }
+  .dispatch-orders, .resources-side, .resources-grid, .analytics-grid { gap: 0.75rem; }
+  .dispatch-more { gap: 0.75rem; margin-top: 0; }
+  .dispatch-more > section { padding: 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; }
+  .stat-row { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .stat span { text-transform: none; letter-spacing: 0; font-size: 0.9rem; }
+  .stat b { margin-top: 0.3rem; font-size: 2rem; }
+  .search { max-width: none; border-radius: 14px; }
+  .tabs { flex-wrap: nowrap; margin: 0 -0.75rem; padding: 0 0.75rem; overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: none; }
+  .structures > nav { flex-direction: row; gap: 0.35rem; padding: 0.4rem 0.75rem; overflow-x: auto; border: 0; background: none; scrollbar-width: none; }
+  .structures > nav button { border: 1px solid var(--line); background: var(--paper); padding: 0.5rem 0.9rem; }
+  .structures > nav button:hover { padding-left: 0.9rem; }
+  .structure { padding: 0.75rem 0.75rem 7rem; }
+  .terminal { border-radius: 18px; }
+
+  /* ---- Map page: map on top, cards below ---- */
+  .map-layer { overflow-y: auto; }
+  .map-page { position: static; pointer-events: auto; padding-bottom: 7rem; background: var(--ground); }
+  .map-area { position: relative; inset: auto; display: flex; flex-direction: column; }
+  .city-map { position: relative; inset: auto; order: -1; height: 62dvh; }
+  .hud { position: static; max-width: none; align-items: stretch; gap: 0.75rem; padding: 0.75rem; }
+  .hud dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; overflow: visible; background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+  .hud dl div { flex-direction: column; gap: 0.35rem; padding: 0.85rem 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--glow); overflow: hidden; }
+  .hud dt { text-transform: none; letter-spacing: 0; font-size: 0.9rem; }
+  .hud dd { font-size: 2rem; }
+  .hud-button { width: 100%; }
+  .hud-button::after { content: ''; position: absolute; inset: 0; }
+  .hud-chevron { margin-left: auto; }
+  .hud-list { width: auto; max-height: none; border-radius: 18px; background: var(--paper); }
+  .map-alert { border-radius: 14px; }
+  .place-search { position: absolute; top: 4.6rem; left: 0.75rem; z-index: 31; }
+  .place-search.open { width: calc(100% - 1.5rem); }
+  .map-buttons { left: auto; right: 0.75rem; top: 4.7rem; bottom: auto; }
+  .map-buttons .pop.up .pop-menu { bottom: auto; top: calc(100% + 0.45rem); right: 0; transform-origin: top right; }
+  .map-footer { top: 8rem; bottom: auto; left: 0.75rem; max-width: calc(100% - 1.5rem); }
+  .map-footer .legend:is(ul), .map-footer:not(:has(.steps, .repair-key)) { display: none; }
+  .maplibregl-ctrl-bottom-left { display: none; }
+  .maplibregl-ctrl-bottom-right { right: 0; bottom: 0; }
+  .map-side { position: static; width: auto; max-height: none; display: flex; flex-direction: column; gap: 0.75rem; padding: 0 0.75rem; overflow: visible; background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+  .map-side > section, .map-side > section + section { padding: 1rem; background-color: var(--paper); border: 1px solid var(--line); border-radius: 18px; }
+
+  /* ---- Things that float above the bottom menu ---- */
+  .toast-area { bottom: calc(max(0.6rem, env(safe-area-inset-bottom)) + 4.6rem); width: calc(100vw - 1.5rem); }
+  .app.replaying .toast-area { bottom: calc(max(0.6rem, env(safe-area-inset-bottom)) + 14rem); }
+  .replay-bar { bottom: calc(max(0.6rem, env(safe-area-inset-bottom)) + 4.4rem); border-radius: 18px; }
+}
+
+@media (max-width: 560px) {
+  .page-title .button-row { flex-basis: 100%; }
+  .page-title .button-row .button { padding: 0 0.6rem; }
+  .form-row { grid-template-columns: 6.5rem minmax(0, 1fr); }
+  .urgency-choices label { font-size: 0.78rem; }
+
+  /* Each incident becomes a card */
+  .incident-table, .incident-table tbody { display: block; }
+  .incident-table thead { display: none; }
+  .incident-table tr { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 1rem; padding: 0.9rem; }
+  .incident-table tr + tr { border-top: 1px solid var(--line); }
+  .incident-table td { padding: 0; border: 0; }
+  .incident-table td:nth-child(2) { order: -1; }
+  .incident-table td.id::before { content: '#'; }
+  .incident-table td:nth-child(even):not(:nth-child(2)), .incident-table td.id { justify-self: end; }
+  .incident-table td:last-child { grid-column: 1 / -1; }
+}

@@ -15,6 +15,11 @@ import SpreadPanel from '../map/SpreadPanel'
 import { useSteps } from '../utils/useSteps'
 import type { PageProps } from './PageProps'
 
+/** On phones the page scrolls, so bring the map back into view. */
+function scrollToMap() {
+  document.querySelector('.map-layer')?.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
 type Algorithm = 'DIJKSTRA' | 'BFS' | 'DFS'
 
 const algorithms: { id: Algorithm; name: string; about: string; color: string; offset: number }[] = [
@@ -160,7 +165,13 @@ export default function MapPage(props: Props) {
     <div className="map-page">
       <section className="map-area" aria-label="Map">
         <div className="hud">
-          <MapCounters state={state} act={act} focusOn={focusOn} goTo={goTo} onPlace={(id) => selectPlace(id)} />
+          <MapCounters
+            state={state}
+            act={act}
+            focusOn={(target) => { scrollToMap(); focusOn(target) }}
+            goTo={goTo}
+            onPlace={(id) => { scrollToMap(); selectPlace(id) }}
+          />
           <PlaceSearch state={state} ask={ask} onFound={(id) => selectPlace(id)} />
         </div>
         <CityMap

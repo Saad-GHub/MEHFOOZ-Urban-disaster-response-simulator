@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Header, { pages, type Page } from './components/Header'
 import HelpOverlay from './components/HelpOverlay'
 import IncidentForm, { type FormTarget } from './components/IncidentForm'
+import MobileNav from './components/MobileNav'
 import ReplayBar, { type ReplayView } from './components/ReplayBar'
 import Splash from './components/Splash'
 import Toast, { type Notice } from './components/Toast'
@@ -261,6 +262,8 @@ export default function App({ engine, initialState }: { engine: Engine; initialS
           </div>
         )}
       </main>
+
+      <MobileNav page={page} onPage={setPage} state={state} act={act} onReplay={() => (replay ? closeReplay() : moveReplay('PREV'))} />
 
       {replay && <ReplayBar replay={replay} onMove={moveReplay} onClose={closeReplay} />}
 
