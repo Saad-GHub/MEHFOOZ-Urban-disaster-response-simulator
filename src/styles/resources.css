@@ -1,0 +1,19 @@
+/* Resources */
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.8rem; }
+.stat { display: flex; flex-direction: column; padding: 0.9rem 1.1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--glow); }
+.stat span { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.stat b { font: 600 2.3rem/1.1 var(--condensed); font-variant-numeric: tabular-nums; }
+.stat small { color: var(--muted); }
+.resources-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.resources-side { display: flex; flex-direction: column; gap: 1rem; }
+.resources-side .panel .button, .calls-panel .button { margin-top: 0; }
+.section-title h3 { display: flex; align-items: center; gap: 0.4rem; }
+.restock-amount { display: flex; align-items: center; gap: 0.4rem; }
+.restock-amount .button[aria-pressed='true'] { background: var(--ink); color: var(--on-ink); }
+.station-stock { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.8rem; }
+.station-stock article { padding: 0.75rem; border: 1px solid var(--line); border-radius: 10px; }
+.station-stock h4 { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+.station-stock li { display: grid; grid-template-columns: 6.3rem 1fr 3.4rem 2rem; align-items: center; gap: 0.5rem; font-size: 0.88rem; }
+.stock-left { text-align: right; font-variant-numeric: tabular-nums; }
+.station-stock .icon-button { width: 1.9rem; height: 1.9rem; font-weight: 700; }
+.people-list { max-height: 22rem; overflow-y: auto; }

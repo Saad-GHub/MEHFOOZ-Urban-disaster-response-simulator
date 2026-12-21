@@ -1,0 +1,21 @@
+/* Engine console */
+.console-page code { font-size: 0.92em; }
+.console-grid { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1rem; align-items: start; }
+.terminal { display: flex; flex-direction: column; min-height: 26rem; background: #071318; color: #cfeee8; border: 1px solid #1d3b42; border-radius: 12px; overflow: hidden; font-family: Consolas, monospace; box-shadow: var(--shadow); }
+.terminal .muted { color: #7fa19d; }
+.terminal-input { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.4rem 0.4rem 1rem; border-bottom: 1px solid #1d3b42; background: #0b1c22; }
+.terminal-input > span { color: #5ff0d8; font-weight: 700; }
+.terminal-input input { flex: 1; min-width: 0; height: 2.6rem; border: 0; background: none; outline: none; color: #fff; font-family: inherit; caret-color: #5ff0d8; }
+.terminal-input .icon-button:hover { background: #1d3b42; }
+.terminal-reply { padding: 0.8rem 1rem; border-bottom: 1px solid #1d3b42; animation: arrive 0.25s ease-out; }
+.terminal-reply pre { margin: 0.4rem 0 0; max-height: 18rem; overflow: auto; color: #ffd98a; font-size: 0.85rem; }
+.terminal-log { padding: 0.5rem 0; font-size: 0.88rem; }
+.terminal-log li { display: grid; grid-template-columns: 5.6rem minmax(9rem, auto) 1fr; gap: 0.8rem; padding: 0.3rem 1rem; animation: arrive 0.25s ease-out; }
+.terminal-log time { color: #6d8f8b; }
+.terminal-log code { color: #5ff0d8; }
+.terminal-log li.failed code, .terminal-log li.failed span { color: #ff8a77; }
+.examples li + li { border-top: 1px solid var(--line); }
+.examples button { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; padding: 0.55rem 0.4rem; border: 0; background: none; text-align: left; border-radius: 8px; }
+.examples button:hover { background: var(--raise); }
+.examples code { color: var(--route); font-weight: 600; }
+.examples small { color: var(--muted); }

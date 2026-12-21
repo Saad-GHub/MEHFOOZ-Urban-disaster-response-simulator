@@ -1,0 +1,36 @@
+/* Start screen */
+.splash {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 1.5rem;
+  background: radial-gradient(circle at 50% 40%, rgb(95 240 216 / 0.12), transparent 60%),
+    radial-gradient(rgb(95 240 216 / 0.1) 1px, transparent 1.4px) 0 0 / 24px 24px, #061217;
+  color: #e8f3f1;
+}
+[data-theme='light'] .splash {
+  background: radial-gradient(circle at 50% 40%, rgb(15 143 120 / 0.12), transparent 60%),
+    radial-gradient(rgb(20 70 80 / 0.1) 1px, transparent 1.4px) 0 0 / 24px 24px, #f2f4f0;
+  color: #132a30;
+}
+.splash.leaving { pointer-events: none; animation: lift 0.9s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
+@keyframes lift { to { clip-path: inset(0 0 100% 0); } }
+.splash-box { width: min(36rem, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; }
+.splash-logo {
+  width: clamp(9rem, 32vh, 17rem); aspect-ratio: 1; background: url('../assets/logo-dark.png') center / contain no-repeat;
+  animation: pop-in 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+[data-theme='light'] .splash-logo { background-image: url('../assets/logo-light.png'); }
+@keyframes pop-in { from { transform: scale(0.6); opacity: 0; } }
+.splash-kicker { font-size: 0.85rem; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.65; }
+.splash h1 { font-size: clamp(3.2rem, 12vw, 5.5rem); letter-spacing: 0.1em; font-variant-numeric: tabular-nums; }
+.splash-sub { font: 600 1.4rem var(--condensed); letter-spacing: 0.08em; color: #ffb62e; }
+[data-theme='light'] .splash-sub { color: #9a6200; }
+.splash-title { font-size: 1rem; opacity: 0.8; }
+.splash-lines { margin-top: 1.4rem; width: 100%; display: flex; flex-direction: column; gap: 0.35rem; text-align: left; font: 0.88rem Consolas, monospace; }
+.splash-lines li { padding-left: 1.4rem; position: relative; opacity: 0; animation: arrive 0.3s ease-out forwards; }
+.splash-lines li::before { content: '✓'; position: absolute; left: 0; color: #4fd698; }
+.splash-lines li.waiting::before { content: '◌'; color: #ffb62e; animation: spin 1s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.splash-skeleton { margin-top: 1.2rem; width: 100%; display: flex; gap: 0.5rem; }
+.splash-skeleton span { flex: 1; height: 0.4rem; border-radius: 1rem; background: linear-gradient(90deg, rgb(128 180 180 / 0.15) 0%, rgb(95 240 216 / 0.7) 50%, rgb(128 180 180 / 0.15) 100%) 0 0 / 200% 100%; animation: shimmer 1.3s linear infinite; }
+.splash-skeleton span:nth-child(2) { animation-delay: 0.15s; }
+.splash-skeleton span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }

@@ -1,0 +1,31 @@
+{
+  "name": "mehfooz",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "setup:wasm": "python -m pip install ziglang==0.15.2 --target .tools",
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "roads": "node scripts/fetch-roads.mjs",
+    "console": "node scripts/build-native.mjs console",
+    "test": "node scripts/build-native.mjs tests"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "lucide-react": "^1.92.0",
+    "maplibre-gl": "^6.22.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
+  }
+}

@@ -1,0 +1,47 @@
+/* Header */
+.header {
+  position: relative; z-index: 6; display: flex; align-items: center; gap: 0.5rem 1.2rem; flex-wrap: wrap;
+  margin: 0.75rem 0.75rem 0; padding: 0.45rem 0.55rem 0.45rem 0.8rem;
+  background: var(--glass); backdrop-filter: blur(16px) saturate(1.4); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.header h1 { display: flex; align-items: center; gap: 0.65rem; font-size: 1.45rem; white-space: nowrap; }
+.header h1 img { flex: none; filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.3)); }
+.header h1 small { display: block; font: 500 0.8rem 'Barlow', sans-serif; color: var(--muted); letter-spacing: 0.02em; }
+.header nav { position: relative; display: flex; flex: 1; gap: 0.15rem; }
+.nav-pill { position: absolute; top: 0; bottom: 0; left: 0; right: 100%; opacity: 0; border-radius: 10px; background: var(--ink); box-shadow: 0 4px 14px rgb(0 0 0 / 0.18); }
+.header nav button {
+  position: relative; display: flex; align-items: center; gap: 0.5rem; min-height: 2.6rem; padding: 0 0.85rem; border: 0; border-radius: 10px;
+  background: none; color: var(--muted); font-weight: 500; white-space: nowrap; transition: color 0.2s;
+}
+.header nav button:hover:not([aria-current]) { color: var(--ink); background: var(--raise); }
+.header nav button[aria-current] { color: var(--on-ink); }
+.count { display: inline-flex; min-width: 1.4rem; padding: 0 0.35rem; border-radius: 1rem; background: var(--lamp); color: var(--lamp-ink); font-size: 0.85rem; justify-content: center; }
+.header-tools { display: flex; align-items: center; gap: 0.35rem; }
+.header-tools > button, .header-tools .pop > button {
+  height: 2.6rem; min-width: 2.6rem; display: grid; place-items: center;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 10px; transition: background 0.15s, transform 0.15s;
+}
+.header-tools > button:hover:not(:disabled), .header-tools .pop > button:hover { background: var(--raise); }
+.header-tools > button:active:not(:disabled) { transform: scale(0.94); }
+.header-tools .pop > .menu-button { display: flex; align-items: center; gap: 0.3rem; padding: 0 0.8rem; font-weight: 500; white-space: nowrap; }
+.header-tools .menu-button svg { transition: transform 0.2s; }
+.header-tools .menu-button[aria-expanded='true'] svg { transform: rotate(180deg); }
+.theme-button svg { transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.theme-button:hover svg { transform: rotate(40deg) scale(1.1); }
+
+/* Auto respond progress */
+.header-tools .auto {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 0.45rem; padding: 0 1rem;
+  background: var(--lamp); border-color: var(--lamp); color: var(--lamp-ink); font-weight: 600; white-space: nowrap;
+}
+.header-tools .auto:hover:not(:disabled) { background: var(--lamp-hover); }
+.header-tools .auto > :not(.progress-bar) { position: relative; }
+.header-tools .auto .progress-bar { display: none; }
+.header-tools .auto.running { background: #8f1527; border-color: var(--u5); color: #fff; }
+.header-tools .auto.running .progress-bar {
+  display: block; position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--done));
+  background: linear-gradient(90deg, var(--u5), #ff4d5e); transition: transform 0.6s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.header-tools .auto.running::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.25) 50%, transparent 70%); animation: sweep 1.6s linear infinite; }
+@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
