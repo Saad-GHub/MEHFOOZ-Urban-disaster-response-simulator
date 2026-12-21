@@ -10,6 +10,8 @@ Urban Disaster Response & Evacuation Simulator
 
 **Live site:** https://mehfooz-phi.vercel.app
 
+**Demo video:** [Watch it on Google Drive](https://drive.google.com/file/d/108LcI8ReLRV9GC9v6RQdNYnLJ8h3uZn1/view) (3 minutes)
+
 Data Structures Lab final project (209112), Institute of Space Technology.
 
 Report incidents on a 3D map of Islamabad, queue requests for help, send teams, block roads and find
