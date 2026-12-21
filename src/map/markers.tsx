@@ -71,7 +71,7 @@ export function Vehicle({ map, line, kind, repeat }: { map: Map; line: Line; kin
 /** Text of a pin's hover card. */
 export function cardLines(state: State, place: Location, incidents: Incident[]) {
   const ops = state.operations
-  const lines = incidents.map((incident) => `#${incident.id} ${incident.type}, ${incident.urgencyName.toLowerCase()}, ${incident.status.toLowerCase()}`)
+  const lines = incidents.map((incident) => `${incident.id} ${incident.type}, ${incident.urgencyName.toLowerCase()}, ${incident.status.toLowerCase()}`)
   if (['fire', 'hospital', 'police'].includes(place.kind)) lines.push(`${place.freeTeams} of 2 teams free`)
   if (place.kind === 'safe') lines.push(`Shelter: ${ops.sheltered[place.id].toLocaleString()} of ${ops.capacity[place.id].toLocaleString()} people`)
   if (place.kind === 'area') lines.push(`${ops.people[place.id].toLocaleString()} people still here`)

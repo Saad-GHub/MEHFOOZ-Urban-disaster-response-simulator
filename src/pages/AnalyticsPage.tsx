@@ -106,7 +106,7 @@ export default function AnalyticsPage({ state, ask }: PageProps) {
                     <div><dt>Swaps or moves</dt><dd>{rank.swaps}</dd></div>
                   </dl>
                   <span className="bar-track"><span className="bar-fill" style={{ width: `${(rank.comparisons / Math.max(...ranks.map((item) => item.comparisons))) * 100}%` }} /></span>
-                  <ol className="sorted-ids">{rank.order.map((id) => <li key={id}>#{id}</li>)}</ol>
+                  <ol className="sorted-ids">{rank.order.map((id) => <li key={id}>{id}</li>)}</ol>
                 </article>
               ))}
             </div>

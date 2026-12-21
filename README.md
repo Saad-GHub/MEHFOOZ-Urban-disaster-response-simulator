@@ -8,6 +8,8 @@ Urban Disaster Response & Evacuation Simulator
 
 *Mehfooz* (محفوظ) means "safe" in Urdu.
 
+**Live site:** https://mehfooz-phi.vercel.app
+
 Data Structures Lab final project (209112), Institute of Space Technology.
 
 Report incidents on a 3D map of Islamabad, queue requests for help, send teams, block roads and find
@@ -25,7 +27,7 @@ number of teams) are made up. This is a classroom simulation, not a real emergen
 
 ## Run it
 
-Install [Node.js](https://nodejs.org), then:
+Install [Node.js](https://nodejs.org) 22.12 or newer, then:
 
 ```
 npm install
@@ -53,8 +55,9 @@ which includes Clang, into `.tools/` (about 370 MB). Commit the new `src/engine/
 
 ## Deploy on Vercel
 
-Run `npx vercel`, sign in, and accept the detected Vite settings. Use `npx vercel --prod` for the
-final address. Vercel only builds the interface, because `engine.wasm` is already compiled.
+Import the GitHub repository on [vercel.com](https://vercel.com) and accept the detected Vite settings.
+After that, every push to `main` updates the live site. Vercel only builds the interface, because
+`engine.wasm` is already compiled.
 
 For a Windows EXE later, Electron can open `dist/index.html`. File paths are relative and the engine
 is packed inside the JavaScript file. Only the map background needs the internet.
@@ -81,7 +84,7 @@ src/
 
 All data structures, algorithms and rules are in C++. The interface is TypeScript and React.
 The C++ code is compiled to WebAssembly, so it runs inside the browser without a server or database.
-The interface sends one line of text, for example `ADD|105|Flood|13|4|Water is rising|14:20`, and C++
+The interface sends one line of text, for example `ADD|Flood|13|4|Water is rising|14:20`, and C++
 answers in JSON. `CommandRunner` reads the commands and `Simulator` connects the data structures.
 
 The map uses MapLibre with data from [OpenFreeMap](https://openfreemap.org) and
@@ -108,6 +111,19 @@ and `cmath`. Sorting and reversing use our own heap, merge sort and stack.
 | Sorted linked list | `Inventory.h` | Supplies running low, emptiest first |
 | Hash table (stock) | `HashTable.h`, `Inventory.h` | Station supplies under keys like `4:Fuel (L)` |
 
+## Report numbers
+
+The engine numbers every report by its type, for example F1, F2, F3 for building fires (`IncidentCode.h`).
+
+| Code | Type | Code | Type |
+|---|---|---|---|
+| F | Building Fire | MI | Mass Injury |
+| EF | Electrical Fire | DO | Disease Outbreak |
+| GL | Gas Leak | RA | Road Accident |
+| EQ | Earthquake | CP | Crowd Panic |
+| FL | Flood | MP | Missing Person |
+| LS | Landslide | | |
+
 ## Algorithms
 
 | Algorithm | File | Used for |
@@ -122,12 +138,15 @@ and `cmath`. Sorting and reversing use our own heap, merge sort and stack.
 
 ## Demo
 
+These steps are for a laptop. On a phone the pages are in the bottom menu, and scenarios, replay and
+redo are under **More**.
+
 1. The earthquake scenario is open. The yellow bar names the place that is cut off.
 2. Click Faizabad and press **Find route**. Dijkstra, BFS and DFS each give a different route.
 3. Click a road on the blue route to block it. The route changes at once.
 4. Press **Auto respond** and watch teams drive to each incident until the city is clear. Then load the
    earthquake scenario again for the next steps.
-5. In **Incidents**, search for `103`. Compare the steps of the linked list and the AVL tree.
+5. In **Incidents**, search for `MP1`. Compare the steps of the linked list and the AVL tree.
 6. In **Dispatch**, compare oldest first with most urgent first, then send a team.
 7. Press undo, then open **Structures** to see the stacks, the heap and the trees.
 8. On the map, the **Repair plan** card shows the roads Kruskal picks. Press **Repair these roads**.

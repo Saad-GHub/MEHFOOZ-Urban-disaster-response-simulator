@@ -31,6 +31,8 @@ static string readText(const string& question) {
     return text;
 }
 
+static int readId() { return idFromCode(readText("Incident ID, e.g. F1: ")); }
+
 static void showIncidents(const Simulator& simulator) {
     if (simulator.getIncidents().isEmpty()) {
         cout << "The incident list is empty.\n";
@@ -39,7 +41,7 @@ static void showIncidents(const Simulator& simulator) {
     const vector<Location>& locations = simulator.getCity().getLocations();
     for (IncidentNode* node = simulator.getIncidents().getHead(); node != nullptr; node = node->next) {
         const Incident& incident = node->data;
-        cout << "#" << incident.id << "  " << incident.type << " at "
+        cout << codeOf(incident.id) << "  " << incident.type << " at "
              << locations[incident.location].name << "  [" << urgencyName(incident.urgency)
              << ", " << statusName(incident.status) << "]\n";
     }
@@ -80,7 +82,6 @@ static void showRoute(const Simulator& simulator, const string& name, const Rout
 
 static void addIncident(Simulator& simulator) {
     Incident incident;
-    incident.id = readNumber("Incident ID: ");
     showTree(simulator.getDisasters().getRoot(), 0);
     incident.type = readText("Type (exact name of a last-level item): ");
     showLocations(simulator);
@@ -91,7 +92,7 @@ static void addIncident(Simulator& simulator) {
 }
 
 static void searchIncident(const Simulator& simulator) {
-    SearchReport report = simulator.search(readNumber("Incident ID: "));
+    SearchReport report = simulator.search(readId());
     cout << (report.node != nullptr ? "Found" : "Not found") << ". Linked list checked "
          << report.listSteps << " nodes, AVL tree checked " << report.treePath.size() << ".\n";
 }
@@ -129,11 +130,11 @@ int main() {
             case 1:  showIncidents(simulator); break;
             case 2:  addIncident(simulator); break;
             case 3:  searchIncident(simulator); break;
-            case 4:  result = simulator.deleteIncident(readNumber("Incident ID: ")); break;
-            case 5:  result = simulator.requestResponse(readNumber("Incident ID: ")); break;
+            case 4:  result = simulator.deleteIncident(readId()); break;
+            case 5:  result = simulator.requestResponse(readId()); break;
             case 6:  result = simulator.dispatchNext(false); break;
             case 7:  result = simulator.dispatchNext(true); break;
-            case 8:  result = simulator.resolveIncident(readNumber("Incident ID: ")); break;
+            case 8:  result = simulator.resolveIncident(readId()); break;
             case 9:  showRoads(simulator);
                      result = simulator.toggleRoad(readNumber("Road number: ")); break;
             case 10: findRoutes(simulator); break;

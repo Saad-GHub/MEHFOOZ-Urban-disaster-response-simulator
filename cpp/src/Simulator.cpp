@@ -5,7 +5,7 @@ using namespace std;
 
 static Result success(const string& message) { return {true, message, Route()}; }
 static Result failure(const string& message) { return {false, message, Route()}; }
-static string label(int id) { return "incident #" + to_string(id); }
+static string label(int id) { return "incident " + codeOf(id); }
 
 // ---- Snapshots ----
 
@@ -40,6 +40,13 @@ void Simulator::applySnapshot(int id, const Snapshot& snapshot) {
     }
 }
 
+// Turns one record into another. The report number may change too.
+void Simulator::changeRecord(const Snapshot& from, const Snapshot& to) {
+    if (from.exists && (!to.exists || from.incident.id != to.incident.id))
+        applySnapshot(from.incident.id, Snapshot());
+    if (to.exists) applySnapshot(to.incident.id, to);
+}
+
 void Simulator::saveAction(const string& description, const Snapshot& before,
                            const Snapshot& after) {
     Action action;
@@ -54,8 +61,6 @@ void Simulator::saveAction(const string& description, const Snapshot& before,
 
 // Returns an error message, or empty text if everything is valid.
 string Simulator::checkDetails(const Incident& incident) const {
-    if (incident.id < 1 || incident.id > MAX_ID)
-        return "Incident ID must be a whole number from 1 to " + to_string(MAX_ID) + ".";
     TreeNode* type = disasters.find(incident.type);
     if (type == nullptr || !type->isLeaf()) return "Choose a disaster type from the list.";
     if (!city.hasLocation(incident.location)) return "Choose a location on the map.";
@@ -64,17 +69,24 @@ string Simulator::checkDetails(const Incident& incident) const {
     return "";
 }
 
-Result Simulator::addIncident(const Incident& incident) {
+// One more than the highest report of this type: F1, F2, then F3.
+int Simulator::nextId(const string& type) const {
+    int highest = makeId(type, 0);
+    for (IncidentNode* node = incidents.getHead(); node != nullptr; node = node->next)
+        if (node->data.type == type && node->data.id > highest) highest = node->data.id;
+    return highest + 1;
+}
+
+Result Simulator::addIncident(Incident incident) {
     string error = checkDetails(incident);
     if (!error.empty()) return failure(error);
-    if (index.find(incident.id) != nullptr)
-        return failure("ID " + to_string(incident.id) + " is already used. Choose another ID.");
+    incident.id = nextId(incident.type);
 
     Snapshot before;
     IncidentNode* node = incidents.insertAtEnd(incident);
     index.insert(incident.id, node);
     saveAction("Reported " + label(incident.id), before, takeSnapshot(incident.id));
-    return success("Reported " + label(incident.id) + ".");
+    return Result(true, "Reported " + label(incident.id) + ".", Route(), incident.id);
 }
 
 Result Simulator::updateIncident(const Incident& changed) {
@@ -86,15 +98,18 @@ Result Simulator::updateIncident(const Incident& changed) {
         return failure("A team has already handled " + label(changed.id) + ", so it cannot be edited.");
 
     Snapshot before = takeSnapshot(changed.id);
-    node->data.type = changed.type;
-    node->data.location = changed.location;
-    node->data.urgency = changed.urgency;
-    node->data.details = changed.details;
-    if (triage.remove(changed.id))   // put it back with its new urgency
-        triage.insert(changed.id, changed.urgency, node->data.ticket);
+    Snapshot after = before;
+    if (changed.type != before.incident.type) after.incident.id = nextId(changed.type);
+    after.incident.type = changed.type;
+    after.incident.location = changed.location;
+    after.incident.urgency = changed.urgency;
+    after.incident.details = changed.details;
+    changeRecord(before, after);
 
-    saveAction("Edited " + label(changed.id), before, takeSnapshot(changed.id));
-    return success("Saved changes to " + label(changed.id) + ".");
+    int newId = after.incident.id;
+    saveAction("Edited " + label(changed.id), before, takeSnapshot(newId));
+    if (newId != changed.id) return success("Saved. Incident " + codeOf(changed.id) + " is now " + codeOf(newId) + ".");
+    return success("Saved changes to " + label(newId) + ".");
 }
 
 Result Simulator::deleteIncident(int id) {
@@ -215,15 +230,11 @@ Result Simulator::toggleRoad(int roadId) {
 
 // ---- History ----
 
-static int incidentIdOf(const Action& action) {
-    return action.before.exists ? action.before.incident.id : action.after.incident.id;
-}
-
 Result Simulator::undo() {
     if (undoStack.isEmpty()) return failure("There is nothing to undo.");
     Action action = undoStack.pop();
     if (action.roadId >= 0) city.toggleRoad(action.roadId);
-    else applySnapshot(incidentIdOf(action), action.before);
+    else changeRecord(action.after, action.before);
     redoStack.push(action);
     return success("Undone: " + action.description + ".");
 }
@@ -232,7 +243,7 @@ Result Simulator::redo() {
     if (redoStack.isEmpty()) return failure("There is nothing to redo.");
     Action action = redoStack.pop();
     if (action.roadId >= 0) city.toggleRoad(action.roadId);
-    else applySnapshot(incidentIdOf(action), action.after);
+    else changeRecord(action.before, action.after);
     undoStack.push(action);
     return success("Redone: " + action.description + ".");
 }
@@ -258,16 +269,15 @@ void Simulator::block(int from, int to) {
         if (roads[i].from == from && roads[i].to == to && !roads[i].blocked) city.toggleRoad(i);
 }
 
-void Simulator::addSample(int id, const string& type, int location, int urgency,
+void Simulator::addSample(const string& type, int location, int urgency,
                           const string& details, const string& time, bool requestHelp) {
     Incident incident;
-    incident.id = id;
     incident.type = type;
     incident.location = location;
     incident.urgency = urgency;
     incident.details = details;
     incident.time = time;
-    addIncident(incident);
+    int id = addIncident(incident).id;
     if (requestHelp) requestResponse(id);
 }
 
@@ -277,30 +287,30 @@ Result Simulator::loadScenario(const string& name) {
         clearAll();
         block(2, 4); block(5, 16); block(13, 19); block(0, 1);
         block(7, 8);   // NUST is cut off
-        addSample(104, "Earthquake", 2, 5, "Old building collapsed, people trapped", "09:02", true);
-        addSample(101, "Gas Leak", 9, 4, "Strong smell near the main line", "09:05", true);
-        addSample(109, "Mass Injury", 11, 5, "About 20 people hurt by falling glass", "09:07", true);
-        addSample(106, "Electrical Fire", 8, 4, "Transformer on fire", "09:11", true);
-        addSample(112, "Crowd Panic", 13, 3, "Crowd running toward the bus stop", "09:14", false);
-        addSample(103, "Missing Person", 22, 2, "Child separated from family", "09:20", false);
+        addSample("Earthquake", 2, 5, "Old building collapsed, people trapped", "09:02", true);
+        addSample("Gas Leak", 9, 4, "Strong smell near the main line", "09:05", true);
+        addSample("Mass Injury", 11, 5, "About 20 people hurt by falling glass", "09:07", true);
+        addSample("Electrical Fire", 8, 4, "Transformer on fire", "09:11", true);
+        addSample("Crowd Panic", 13, 3, "Crowd running toward the bus stop", "09:14", false);
+        addSample("Missing Person", 22, 2, "Child separated from family", "09:20", false);
         message = "Earthquake scenario loaded.";
     } else if (name == "FLOOD") {
         clearAll();
         block(16, 17); block(14, 15);
         block(13, 19); block(19, 20); block(19, 24);   // Khanna Pul is cut off
-        addSample(202, "Flood", 15, 4, "Lake water is on the road", "16:30", true);
-        addSample(204, "Flood", 19, 5, "Water has reached the first floor", "16:34", true);
-        addSample(207, "Road Accident", 21, 3, "Two cars slid off the road", "16:41", true);
-        addSample(201, "Disease Outbreak", 18, 2, "Drinking water is not clean", "16:55", false);
-        addSample(205, "Landslide", 17, 3, "Mud on the hill road", "17:02", false);
+        addSample("Flood", 15, 4, "Lake water is on the road", "16:30", true);
+        addSample("Flood", 19, 5, "Water has reached the first floor", "16:34", true);
+        addSample("Road Accident", 21, 3, "Two cars slid off the road", "16:41", true);
+        addSample("Disease Outbreak", 18, 2, "Drinking water is not clean", "16:55", false);
+        addSample("Landslide", 17, 3, "Mud on the hill road", "17:02", false);
         message = "Flood scenario loaded.";
     } else if (name == "FIRE") {
         clearAll();
         block(9, 13); block(6, 12);
-        addSample(303, "Crowd Panic", 6, 2, "Market is being emptied", "13:10", true);
-        addSample(301, "Building Fire", 9, 5, "Fire on the weaving floor", "13:12", true);
-        addSample(302, "Mass Injury", 9, 4, "Workers with burns and smoke injury", "13:15", true);
-        addSample(304, "Gas Leak", 13, 3, "Gas supply pipe damaged", "13:19", false);
+        addSample("Crowd Panic", 6, 2, "Market is being emptied", "13:10", true);
+        addSample("Building Fire", 9, 5, "Fire on the weaving floor", "13:12", true);
+        addSample("Mass Injury", 9, 4, "Workers with burns and smoke injury", "13:15", true);
+        addSample("Gas Leak", 13, 3, "Gas supply pipe damaged", "13:19", false);
         message = "Factory fire scenario loaded.";
     } else if (name == "EMPTY") {
         clearAll();

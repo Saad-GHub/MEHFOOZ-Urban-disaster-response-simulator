@@ -111,7 +111,6 @@
   .incident-table tr + tr { border-top: 1px solid var(--line); }
   .incident-table td { padding: 0; border: 0; }
   .incident-table td:nth-child(2) { order: -1; }
-  .incident-table td.id::before { content: '#'; }
   .incident-table td:nth-child(even):not(:nth-child(2)), .incident-table td.id { justify-self: end; }
   .incident-table td:last-child { grid-column: 1 / -1; }
 }

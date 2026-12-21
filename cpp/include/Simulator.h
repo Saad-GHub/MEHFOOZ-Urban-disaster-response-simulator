@@ -8,6 +8,7 @@
 #include "Inventory.h"
 #include "CityGraph.h"
 #include "DisasterTree.h"
+#include "IncidentCode.h"
 #include "IncidentList.h"
 #include "PriorityQueue.h"
 #include "ResponseQueue.h"
@@ -17,6 +18,10 @@ struct Result {
     bool ok;
     string message;
     Route route;   // used by dispatch
+    int id;        // the new report, used by addIncident
+
+    Result(bool ok, const string& message, const Route& route = Route(), int id = 0)
+        : ok(ok), message(message), route(route), id(id) {}
 };
 
 struct Evacuation {
@@ -59,24 +64,24 @@ class Simulator {
 
     void resetOperations();
     void fitNewPlaces();       // sets up places added by the editor
-    int freeId(int from) const;
 
     Snapshot takeSnapshot(int id) const;
     void applySnapshot(int id, const Snapshot& snapshot);
+    void changeRecord(const Snapshot& from, const Snapshot& to);
     void saveAction(const string& description, const Snapshot& before, const Snapshot& after);
     string checkDetails(const Incident& incident) const;
     void block(int from, int to);
-    void addSample(int id, const string& type, int location, int urgency,
+    void addSample(const string& type, int location, int urgency,
                    const string& details, const string& time, bool requestHelp);
 
 public:
     static const int TEAMS_PER_STATION = 2;
-    static const int MAX_ID = 99999;
 
     Simulator() : nextTicket(1), nextCaller(1) { resetOperations(); }
 
     // Incidents (linked list + AVL tree)
-    Result addIncident(const Incident& incident);
+    Result addIncident(Incident incident);   // chooses the report number
+    int nextId(const string& type) const;
     Result updateIncident(const Incident& changed);
     Result deleteIncident(int id);
     void sortIncidents(const string& key) { incidents.sort(key); }

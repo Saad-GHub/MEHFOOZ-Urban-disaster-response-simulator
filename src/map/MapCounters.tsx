@@ -70,7 +70,7 @@ export default function MapCounters({ state, act, focusOn, goTo, onPlace }: Prop
             {hudList === 'active' && (active.length === 0 ? <li className="empty">No active incidents.</li> : active.map((incident) => (
               <li key={incident.id}>
                 <button className="hud-row" onClick={() => onPlace(incident.location)}>
-                  <TypeIcon type={incident.type} /><span>#{incident.id} {incident.type}<small>{state.locations[incident.location].name}, {incident.status}</small></span>
+                  <TypeIcon type={incident.type} /><span>{incident.id} {incident.type}<small>{state.locations[incident.location].name}, {incident.status}</small></span>
                 </button>
                 <Urgency incident={incident} />
               </li>

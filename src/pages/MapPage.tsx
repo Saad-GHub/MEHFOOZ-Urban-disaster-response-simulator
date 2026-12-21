@@ -156,9 +156,9 @@ export default function MapPage(props: Props) {
       return
     }
     const tour = answer.data
-    const order = tour.incidents.map((id) => `#${id}`).join(' → ')
+    const order = tour.incidents.join(' → ')
     showRoute({ found: true, km: tour.km, path: tour.path, visited: [] },
-      `Tour from ${place.name}: ${order}${tour.unreachable.length ? `. Cannot reach ${tour.unreachable.map((id) => `#${id}`).join(', ')}` : ''}`)
+      `Tour from ${place.name}: ${order}${tour.unreachable.length ? `. Cannot reach ${tour.unreachable.join(', ')}` : ''}`)
   }
 
   return (
@@ -252,7 +252,7 @@ export default function MapPage(props: Props) {
                 <li key={incident.id}>
                   <TypeIcon type={incident.type} />
                   <div>
-                    <b>#{incident.id} {incident.type}</b>
+                    <b>{incident.id} {incident.type}</b>
                     <span className="muted">{incident.status}{incident.details && `, ${incident.details}`}</span>
                   </div>
                   <Urgency incident={incident} />

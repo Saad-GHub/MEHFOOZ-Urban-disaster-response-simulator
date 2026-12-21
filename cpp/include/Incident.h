@@ -6,7 +6,7 @@ using namespace std;
 enum Status { REPORTED, WAITING, DISPATCHED, RESOLVED };
 
 struct Incident {
-    int id = 0;
+    int id = 0;           // report number, see IncidentCode.h
     string type;          // a leaf of the DisasterTree, e.g. "Building Fire"
     int location = 0;     // vertex number in the CityGraph
     int urgency = 1;      // 1 (low) to 5 (critical)

@@ -13,7 +13,7 @@ function WaitingList({ incidents, state }: { incidents: Incident[]; state: State
         <li key={incident.id} className={index === 0 ? 'next' : ''}>
           <TypeIcon type={incident.type} size={20} />
           <div>
-            <b>#{incident.id} {incident.type}</b>
+            <b>{incident.id} {incident.type}</b>
             <span className="muted">{state.locations[incident.location].name}, request {incident.ticket}</span>
           </div>
           <Urgency incident={incident} />
@@ -25,7 +25,7 @@ function WaitingList({ incidents, state }: { incidents: Incident[]; state: State
 
 export default function DispatchPage(props: PageProps & { callsOn: boolean; onCalls: () => void }) {
   const { state, act } = props
-  const byId = (id: number) => state.incidents.find((incident) => incident.id === id)!
+  const byId = (id: string) => state.incidents.find((incident) => incident.id === id)!
   const oldestFirst = state.queue.map(byId)
   // A heap array is only partly sorted
   const urgentFirst = state.heap.map(byId).sort((a, b) => b.urgency - a.urgency || a.ticket - b.ticket)
@@ -46,7 +46,7 @@ export default function DispatchPage(props: PageProps & { callsOn: boolean; onCa
           <WaitingList incidents={oldestFirst} state={state} />
           <button className="button primary" disabled={nothingWaiting} onClick={() => act('DISPATCH', 'FIFO')}>
             <Send size={17} aria-hidden />
-            {nothingWaiting ? 'Send team' : `Send team to #${oldestFirst[0].id}`}
+            {nothingWaiting ? 'Send team' : `Send team to ${oldestFirst[0].id}`}
           </button>
         </section>
         <section className="panel">
@@ -55,7 +55,7 @@ export default function DispatchPage(props: PageProps & { callsOn: boolean; onCa
           <WaitingList incidents={urgentFirst} state={state} />
           <button className="button primary" disabled={nothingWaiting} onClick={() => act('DISPATCH', 'URGENT')}>
             <Send size={17} aria-hidden />
-            {nothingWaiting ? 'Send team' : `Send team to #${urgentFirst[0].id}`}
+            {nothingWaiting ? 'Send team' : `Send team to ${urgentFirst[0].id}`}
           </button>
         </section>
       </div>
@@ -71,7 +71,7 @@ export default function DispatchPage(props: PageProps & { callsOn: boolean; onCa
                 <li key={incident.id}>
                   <TypeIcon type={incident.type} />
                   <div>
-                    <b>#{incident.id} {incident.type}</b>
+                    <b>{incident.id} {incident.type}</b>
                     <span className="muted">
                       {state.locations[incident.station].name} to {state.locations[incident.location].name}
                     </span>
@@ -93,7 +93,7 @@ export default function DispatchPage(props: PageProps & { callsOn: boolean; onCa
                 <li key={incident.id}>
                   <TypeIcon type={incident.type} />
                   <div>
-                    <b>#{incident.id} {incident.type}</b>
+                    <b>{incident.id} {incident.type}</b>
                     <span className="muted">{state.locations[incident.location].name}</span>
                   </div>
                   <button className="button small" onClick={() => act('REQUEST', incident.id)}>Request help</button>

@@ -9,10 +9,10 @@ import type { Incident, SearchData } from '../engine/types'
 
 export default function IncidentsPage({ state, act, ask, openForm, focusOn }: PageProps) {
   const [text, setText] = useState('')
-  const [leaving, setLeaving] = useState<number[]>([])
+  const [leaving, setLeaving] = useState<string[]>([])
 
   // Wait for the row animation before deleting
-  function remove(id: number) {
+  function remove(id: string) {
     setLeaving((list) => [...list, id])
     setTimeout(() => {
       act('DELETE', id)
@@ -21,8 +21,8 @@ export default function IncidentsPage({ state, act, ask, openForm, focusOn }: Pa
   }
 
   const query = text.trim().toLowerCase()
-  const searchingById = /^#?\d+$/.test(query)
-  const searchedId = Number(query.replace('#', ''))
+  const searchingById = /^[a-z]{1,2}\d+$/.test(query)
+  const searchedId = query.toUpperCase()
   const found = searchingById ? ask<SearchData>('SEARCH', searchedId) : null
 
   function matches(incident: Incident) {
@@ -52,7 +52,7 @@ export default function IncidentsPage({ state, act, ask, openForm, focusOn }: Pa
           <input
             type="search"
             aria-label="Search incidents"
-            placeholder="Search by ID, type, place or status"
+            placeholder="Search by ID (F1), type, place or status"
             value={text}
             onChange={(event) => setText(event.target.value)}
           />
@@ -69,7 +69,7 @@ export default function IncidentsPage({ state, act, ask, openForm, focusOn }: Pa
 
       {found && state.incidents.length > 0 && (
         <p className="search-report">
-          {found.ok ? `Found #${searchedId}.` : `No incident has the ID ${searchedId}.`}{' '}
+          {found.ok ? `Found ${searchedId}.` : `No incident has the ID ${searchedId}.`}{' '}
           The linked list checked <b>{found.data.listSteps}</b>{' '}
           {found.data.listSteps === 1 ? 'node' : 'nodes'}, the AVL tree checked{' '}
           <b>{found.data.treePath.length}</b> ({found.data.treePath.join(' → ')}).

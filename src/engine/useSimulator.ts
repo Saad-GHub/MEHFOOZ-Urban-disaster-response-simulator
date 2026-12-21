@@ -2,7 +2,8 @@ import { useCallback, useState } from 'react'
 import type { Engine } from './engine'
 import type { Answer, Command, State } from './types'
 
-const STORAGE_KEY = 'mehfooz-islamabad'
+// The number goes up when the saved commands change their form
+const STORAGE_KEY = 'mehfooz-islamabad-2'
 
 // The browser saves the successful commands. Running them again after a reload
 // rebuilds every C++ structure.

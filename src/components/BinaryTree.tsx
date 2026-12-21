@@ -2,7 +2,7 @@
 import type { AvlNode, State } from '../engine/types'
 
 export interface DrawNode {
-  id: number
+  id: string
   note: string
   colour?: string
   left: DrawNode | null
@@ -54,7 +54,7 @@ function placeNodes(root: DrawNode): Placed[] {
 
 interface Props {
   root: DrawNode | null
-  highlighted?: number[]
+  highlighted?: string[]
   emptyText: string
 }
 

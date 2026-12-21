@@ -13,7 +13,7 @@ const examples: { line: string; about: string }[] = [
   { line: 'ROUTE|BFS|13', about: 'Route with the fewest roads' },
   { line: 'FIND|pims hospital', about: 'Hash table lookup by name' },
   { line: 'REPAIR', about: 'Kruskal + Union-Find repair plan' },
-  { line: 'SEARCH|104', about: 'Linked list scan and AVL search' },
+  { line: 'SEARCH|EQ1', about: 'Linked list scan and AVL search' },
   { line: 'TRAVERSE|LEVEL', about: 'Level order walk of the disaster tree' },
   { line: 'SORT|urgency', about: 'Merge sort on the linked list' },
   { line: 'DISPATCH|URGENT', about: 'Take the top of the max heap' },

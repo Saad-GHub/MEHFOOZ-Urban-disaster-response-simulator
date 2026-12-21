@@ -208,24 +208,25 @@ static void testTree() {
 static void testSimulator() {
     Simulator simulator;
     check(!simulator.undo().ok && !simulator.dispatchNext(false).ok, "simulator: empty messages");
-    check(!simulator.addIncident(makeIncident(0)).ok && !simulator.addIncident(makeIncident(1, 6)).ok &&
+    check(!simulator.addIncident(makeIncident(1, 0)).ok && !simulator.addIncident(makeIncident(1, 6)).ok &&
           !simulator.addIncident(makeIncident(1, 3, 99)).ok &&
           !simulator.addIncident(makeIncident(1, 3, 5, "Natural")).ok, "simulator: rejects bad input");
 
     for (int id = 1; id <= 6; id++) simulator.addIncident(makeIncident(id, id == 3 ? 5 : 2));
-    check(!simulator.addIncident(makeIncident(3)).ok, "simulator: rejects duplicate ID");
-    for (int id = 1; id <= 6; id++) simulator.requestResponse(id);
-    check(!simulator.requestResponse(1).ok, "simulator: rejects double request");
+    const int FL = makeId("Flood", 0);
+    check(simulator.getIndex().find(FL + 6) != nullptr && simulator.nextId("Flood") == FL + 7, "simulator: numbers reports FL1 to FL6");
+    for (int id = 1; id <= 6; id++) simulator.requestResponse(FL + id);
+    check(!simulator.requestResponse(FL + 1).ok, "simulator: rejects double request");
 
     simulator.dispatchNext(false);
-    check(simulator.getIndex().find(1)->data.status == DISPATCHED, "simulator: FIFO sends oldest");
+    check(simulator.getIndex().find(FL + 1)->data.status == DISPATCHED, "simulator: FIFO sends oldest");
     simulator.dispatchNext(true);
-    check(simulator.getIndex().find(3)->data.status == DISPATCHED, "simulator: urgent sends critical");
+    check(simulator.getIndex().find(FL + 3)->data.status == DISPATCHED, "simulator: urgent sends critical");
     simulator.dispatchNext(false);
     simulator.dispatchNext(false);
     check(!simulator.dispatchNext(false).ok && simulator.getWaiting().size() == 2,
           "simulator: stops when all four fire teams are busy");
-    simulator.resolveIncident(1);
+    simulator.resolveIncident(FL + 1);
     check(simulator.dispatchNext(false).ok, "simulator: resolving frees a team");
 }
 
@@ -246,8 +247,9 @@ static void testUndoRedo() {
         states.push_back(mainState(runner.run(flood ? "SCENARIO|FLOOD" : "SCENARIO|EARTHQUAKE")));
 
         while (states.size() <= 20) {
-            string id = to_string((flood ? 200 : 100) + rand() % 14);
-            string commands[] = {"ADD|" + id + "|Flood|" + to_string(rand() % 25) + "|3|x|10:00",
+            const string codes[] = {"FL", "GL", "EQ", "RA", "MI", "CP"};
+            string id = codes[rand() % 6] + to_string(1 + rand() % 3);
+            string commands[] = {"ADD|Flood|" + to_string(rand() % 25) + "|3|x|10:00",
                                  "UPDATE|" + id + "|Gas Leak|4|" + to_string(1 + rand() % 5) + "|y",
                                  "DELETE|" + id, "REQUEST|" + id, "DISPATCH|FIFO", "DISPATCH|URGENT",
                                  "RESOLVE|" + id, "ROAD|" + to_string(rand() % 35)};
@@ -262,11 +264,44 @@ static void testUndoRedo() {
     check(valid, "undo/redo: 200 random sessions return to the exact state");
 }
 
+static void testReportNumbers() {
+    bool valid = true;
+    for (int i = 0; i < TYPE_COUNT; i++) {
+        int id = makeId(TYPE_NAMES[i], 12);
+        if (codeOf(id) != TYPE_CODES[i] + "12" || idFromCode(codeOf(id)) != id) valid = false;
+    }
+    check(valid && idFromCode("ls3") == makeId("Landslide", 3), "codes: every type to code and back");
+    check(idFromCode("F") == -1 && idFromCode("F0") == -1 && idFromCode("12") == -1 && idFromCode("ZZ1") == -1 &&
+          idFromCode("F1x") == -1 && idFromCode("") == -1 && idFromCode("F999999") == -1, "codes: rejects bad text");
+
+    // Every leaf of the tree must have a code
+    DisasterTree tree;
+    int leaves = 0;
+    for (const string& name : tree.traverse("PRE"))
+        if (tree.find(name)->isLeaf()) {
+            leaves++;
+            if (makeId(name, 1) < 0) valid = false;
+        }
+    check(valid && leaves == TYPE_COUNT, "codes: every disaster type has one");
+
+    CommandRunner runner;
+    runner.run("ADD|Building Fire|1|3");
+    runner.run("ADD|Landslide|2|3");
+    string second = runner.run("ADD|Building Fire|3|3");
+    check(second.find("Reported incident F2.") != string::npos, "codes: each type counts alone");
+    runner.run("REQUEST|F1");
+    runner.run("REQUEST|LS1");
+    string edited = runner.run("UPDATE|F1|Flood|1|5|x");
+    check(edited.find("F1 is now FL1") != string::npos && edited.find("\"queue\":[\"FL1\",\"LS1\"]") != string::npos &&
+          runner.run("SEARCH|F1").find("\"ok\":false") != string::npos, "codes: a new type gives a new number, same place in queue");
+    check(runner.run("UNDO").find("\"queue\":[\"F1\",\"LS1\"]") != string::npos, "codes: undo brings the old number back");
+}
+
 static void testCommands() {
     CommandRunner runner;
-    check(runner.run("ADD|abc|Flood|1|1").find("\"ok\":false") != string::npos, "commands: text as ID");
+    check(runner.run("DELETE|abc").find("\"ok\":false") != string::npos, "commands: wrong report number");
     check(runner.run("").find("Unknown command") != string::npos, "commands: empty line");
-    check(runner.run("ADD|7|Flood|1|1|say \"hi\" \\").find("say \\\"hi\\\" \\\\") != string::npos,
+    check(runner.run("ADD|Flood|1|1|say \"hi\" \\").find("say \\\"hi\\\" \\\\") != string::npos,
           "commands: special characters are escaped");
 }
 
@@ -346,7 +381,7 @@ static void testGraphAlgorithms() {
 
 static void testOperations() {
     Simulator simulator;
-    simulator.loadScenario("FIRE");   // #301 Building Fire at I-10 Markaz, urgency 5
+    simulator.loadScenario("FIRE");   // F1 Building Fire at I-10 Markaz, urgency 5
     int before = simulator.getIncidents().size();
     Result spread = simulator.spreadStep("13:30");
     check(spread.ok && simulator.getIncidents().size() > (size_t)before, "spread: fire reaches a neighbour");
@@ -397,6 +432,7 @@ int main() {
     testHashTable();
     testSimulator();
     testUndoRedo();
+    testReportNumbers();
     testCommands();
     testNewStructures();
     testGraphAlgorithms();

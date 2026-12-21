@@ -65,18 +65,25 @@ static bool changesState(const string& name) {
     return false;
 }
 
-static Incident readIncident(const vector<string>& parts) {
+// The type is at position first, then the place, urgency, details and time.
+static Incident readIncident(const vector<string>& parts, int first) {
     Incident incident;
-    incident.id = toNumber(parts[1]);
-    incident.type = parts[2];
-    incident.location = toNumber(parts[3]);
-    incident.urgency = toNumber(parts[4]);
-    incident.details = parts[5];
-    incident.time = parts[6];
+    incident.type = parts[first];
+    incident.location = toNumber(parts[first + 1]);
+    incident.urgency = toNumber(parts[first + 2]);
+    incident.details = parts[first + 3];
+    incident.time = parts[first + 4];
     return incident;
 }
 
 // ---- Writing JSON ----
+
+// Report numbers are sent as text: ["F1","LS2"]
+static string codesJson(const vector<int>& ids) {
+    vector<string> codes;
+    for (int id : ids) codes.push_back(quote(codeOf(id)));
+    return jsonArray(codes);
+}
 
 static string routeJson(const Route& route) {
     return "{\"found\":" + boolean(route.found) + ",\"km\":" + decimal(route.km) +
@@ -84,7 +91,7 @@ static string routeJson(const Route& route) {
 }
 
 static string incidentJson(const Incident& incident) {
-    return "{\"id\":" + to_string(incident.id) + ",\"type\":" + quote(incident.type) +
+    return "{\"id\":" + quote(codeOf(incident.id)) + ",\"type\":" + quote(incident.type) +
            ",\"location\":" + to_string(incident.location) +
            ",\"urgency\":" + to_string(incident.urgency) +
            ",\"urgencyName\":" + quote(urgencyName(incident.urgency)) +
@@ -105,15 +112,16 @@ static bool isStation(LocationKind kind) {
 
 static string avlJson(AVLNode* node) {
     if (node == nullptr) return "null";
-    return "{\"id\":" + to_string(node->id) + ",\"height\":" + to_string(node->height) +
+    return "{\"id\":" + quote(codeOf(node->id)) + ",\"height\":" + to_string(node->height) +
            ",\"balance\":" + to_string(AVLTree::balanceFactor(node)) +
            ",\"left\":" + avlJson(node->left) + ",\"right\":" + avlJson(node->right) + "}";
 }
 
-static string treeJson(TreeNode* node) {
+static string treeJson(TreeNode* node, const Simulator& simulator) {
     vector<string> children;
-    for (TreeNode* child : node->children) children.push_back(treeJson(child));
+    for (TreeNode* child : node->children) children.push_back(treeJson(child, simulator));
     return "{\"name\":" + quote(node->name) + ",\"responder\":" + quote(kindName(node->responder)) +
+           ",\"nextId\":" + quote(node->isLeaf() ? codeOf(simulator.nextId(node->name)) : "") +
            ",\"children\":" + jsonArray(children) + "}";
 }
 
@@ -136,7 +144,7 @@ static string treeResultJson(const TreeResult& tree) {
 }
 
 static string sortJson(const string& name, const SortReport& report) {
-    return "{\"name\":" + quote(name) + ",\"order\":" + jsonArray(report.order) +
+    return "{\"name\":" + quote(name) + ",\"order\":" + codesJson(report.order) +
            ",\"comparisons\":" + to_string(report.comparisons) + ",\"swaps\":" + to_string(report.swaps) + "}";
 }
 
@@ -194,13 +202,13 @@ string CommandRunner::stateJson() const {
                         ",\"blocked\":" + boolean(road.blocked) + "}");
     }
 
-    return "{\"incidents\":" + jsonArray(incidents) + ",\"queue\":" + jsonArray(queue) +
-           ",\"heap\":" + jsonArray(heap) + ",\"locations\":" + jsonArray(locations) +
+    return "{\"incidents\":" + jsonArray(incidents) + ",\"queue\":" + codesJson(queue) +
+           ",\"heap\":" + codesJson(heap) + ",\"locations\":" + jsonArray(locations) +
            ",\"roads\":" + jsonArray(roads) + ",\"cutOff\":" + jsonArray(city.cutOffLocations()) +
            ",\"undo\":" + historyJson(simulator.getUndoStack()) +
            ",\"redo\":" + historyJson(simulator.getRedoStack()) +
            ",\"avl\":" + avlJson(simulator.getIndex().getRoot()) +
-           ",\"tree\":" + treeJson(simulator.getDisasters().getRoot()) +
+           ",\"tree\":" + treeJson(simulator.getDisasters().getRoot(), simulator) +
            ",\"hash\":" + hashJson(city.getPlaceIndex()) +
            ",\"operations\":" + operationsJson() + "}";
 }
@@ -260,7 +268,7 @@ string CommandRunner::operationsJson() const {
            ",\"front\":" + to_string(calls.frontSlot()) + ",\"rear\":" + to_string(calls.rearSlot()) +
            ",\"capacity\":" + to_string(CallQueue::CAPACITY) + "}" +
            ",\"threat\":" + jsonArray(city.hopsFrom(sourcePlaces, 3)) +
-           ",\"spreading\":" + jsonArray(simulator.spreadSources()) +
+           ",\"spreading\":" + codesJson(simulator.spreadSources()) +
            ",\"basePlaces\":" + to_string(city.getBasePlaces()) +
            ",\"timeline\":{\"events\":" + jsonArray(events) + ",\"cursor\":" + to_string(timeline.cursorStep()) + "}}";
 }
@@ -277,18 +285,20 @@ string CommandRunner::run(const string& line) {
     if (name == "STATE") {
         // the state is added to every answer
     } else if (name == "ADD") {
-        result = simulator.addIncident(readIncident(parts));
+        result = simulator.addIncident(readIncident(parts, 1));
     } else if (name == "UPDATE") {
-        result = simulator.updateIncident(readIncident(parts));
+        Incident changed = readIncident(parts, 2);
+        changed.id = idFromCode(parts[1]);
+        result = simulator.updateIncident(changed);
     } else if (name == "DELETE") {
-        result = simulator.deleteIncident(toNumber(parts[1]));
+        result = simulator.deleteIncident(idFromCode(parts[1]));
     } else if (name == "REQUEST") {
-        result = simulator.requestResponse(toNumber(parts[1]));
+        result = simulator.requestResponse(idFromCode(parts[1]));
     } else if (name == "DISPATCH") {
         result = simulator.dispatchNext(parts[1] == "URGENT");
         if (result.ok) data = routeJson(result.route);
     } else if (name == "RESOLVE") {
-        result = simulator.resolveIncident(toNumber(parts[1]));
+        result = simulator.resolveIncident(idFromCode(parts[1]));
     } else if (name == "ROAD") {
         result = simulator.toggleRoad(toNumber(parts[1]));
     } else if (name == "UNDO") {
@@ -301,11 +311,11 @@ string CommandRunner::run(const string& line) {
     } else if (name == "SCENARIO") {
         result = simulator.loadScenario(parts[1]);
     } else if (name == "SEARCH") {
-        SearchReport report = simulator.search(toNumber(parts[1]));
+        SearchReport report = simulator.search(idFromCode(parts[1]));
         result.ok = report.node != nullptr;
         result.message = result.ok ? "Found." : "No incident has that ID.";
         data = "{\"listSteps\":" + to_string(report.listSteps) +
-               ",\"treePath\":" + jsonArray(report.treePath) + "}";
+               ",\"treePath\":" + codesJson(report.treePath) + "}";
     } else if (name == "ROUTE") {
         int start = toNumber(parts[2]);
         if (city.hasLocation(start)) {
@@ -411,8 +421,8 @@ string CommandRunner::run(const string& line) {
         Tour tour = simulator.planTour(toNumber(parts[1]));
         result.ok = !tour.incidents.empty();
         result.message = result.ok ? "Tour planned." : "This station has no incidents it can reach.";
-        data = "{\"incidents\":" + jsonArray(tour.incidents) + ",\"path\":" + jsonArray(tour.path) +
-               ",\"km\":" + decimal(tour.km) + ",\"unreachable\":" + jsonArray(tour.unreachable) + "}";
+        data = "{\"incidents\":" + codesJson(tour.incidents) + ",\"path\":" + jsonArray(tour.path) +
+               ",\"km\":" + decimal(tour.km) + ",\"unreachable\":" + codesJson(tour.unreachable) + "}";
     } else if (name == "TRAVERSE") {
         vector<string> names;
         for (const string& node : simulator.getDisasters().traverse(parts[1]))

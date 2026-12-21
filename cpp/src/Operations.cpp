@@ -52,12 +52,6 @@ void Simulator::fitNewPlaces() {
     }
 }
 
-// First unused incident ID, starting at from.
-int Simulator::freeId(int from) const {
-    int id = from;
-    while (index.find(id) != nullptr) id++;
-    return id;
-}
 
 // ---- Spreading disasters ----
 
@@ -98,11 +92,10 @@ Result Simulator::spreadStep(const string& time) {
                 city.getLocations()[edge->to].kind != AREA) continue;
 
             Incident next;
-            next.id = freeId(600);
             next.type = source.type;
             next.location = edge->to;
             next.urgency = source.urgency - 1;
-            next.details = "Spread from #" + to_string(source.id);
+            next.details = "Spread from " + codeOf(source.id);
             next.time = time;
             addIncident(next);
             busy[edge->to] = true;
@@ -222,7 +215,6 @@ Result Simulator::answerCall(bool accept, const string& time) {
     if (!accept) return success("Call " + to_string(call.id) + " was a false alarm and was closed.");
 
     Incident incident;
-    incident.id = freeId(500);
     incident.type = call.type;
     incident.location = call.location;
     incident.urgency = call.urgency;
@@ -230,8 +222,8 @@ Result Simulator::answerCall(bool accept, const string& time) {
     incident.time = time;
     Result added = addIncident(incident);
     if (!added.ok) return added;
-    requestResponse(incident.id);
-    return success("Call " + to_string(call.id) + " became incident #" + to_string(incident.id) +
+    requestResponse(added.id);
+    return success("Call " + to_string(call.id) + " became incident " + codeOf(added.id) +
                    " and joined the response queue.");
 }
 

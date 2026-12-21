@@ -4,7 +4,8 @@ export type LocationKind = 'area' | 'safe' | 'fire' | 'hospital' | 'police'
 export type Status = 'Reported' | 'Waiting' | 'Dispatched' | 'Resolved'
 
 export interface Incident {
-  id: number
+  /** Report number such as F1 or LS2 */
+  id: string
   type: string
   location: number
   urgency: number
@@ -42,7 +43,7 @@ export interface Route {
 }
 
 export interface AvlNode {
-  id: number
+  id: string
   height: number
   balance: number
   left: AvlNode | null
@@ -52,13 +53,15 @@ export interface AvlNode {
 export interface DisasterNode {
   name: string
   responder: LocationKind
+  /** Number of the next report of this type */
+  nextId: string
   children: DisasterNode[]
 }
 
 export interface State {
   incidents: Incident[]
-  queue: number[]
-  heap: number[]
+  queue: string[]
+  heap: string[]
   locations: Location[]
   roads: Road[]
   cutOff: number[]
@@ -91,15 +94,15 @@ export interface Operations {
   calls: { slots: (Call | null)[]; waiting: Call[]; front: number; rear: number; capacity: number }
   /** Roads to the nearest spreading disaster, -1 = safe. */
   threat: number[]
-  spreading: number[]
+  spreading: string[]
   basePlaces: number
   timeline: { events: string[]; cursor: number }
 }
 
 export interface TraceStep { visit: number; frontier: number[]; distance: number[] }
 export interface TreeResult { roads: number[]; km: number; checks: number }
-export interface SortResult { name: string; order: number[]; comparisons: number; swaps: number }
-export interface TourData { incidents: number[]; path: number[]; km: number; unreachable: number[] }
+export interface SortResult { name: string; order: string[]; comparisons: number; swaps: number }
+export interface TourData { incidents: string[]; path: number[]; km: number; unreachable: string[] }
 export interface AllPairsData { distance: number[][]; next: number[][] }
 export interface ReplayData { cursor: number; total: number; commands: string[] }
 
@@ -112,7 +115,7 @@ export interface Answer<T = unknown> {
 
 export interface SearchData {
   listSteps: number
-  treePath: number[]
+  treePath: string[]
 }
 
 export interface PathsData {

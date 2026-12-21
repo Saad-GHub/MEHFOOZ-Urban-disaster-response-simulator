@@ -7,7 +7,7 @@ import DisasterTreeView from '../components/DisasterTreeView'
 
 /** Linked nodes ending in NULL, used for the list and the queue. */
 function Chain({ items, firstLabel, lastLabel }: {
-  items: { key: number; title: string; text: string }[]
+  items: { key: string; title: string; text: string }[]
   firstLabel: string
   lastLabel?: string
 }) {
@@ -46,12 +46,12 @@ function StackView({ title, items }: { title: string; items: string[] }) {
 
 function AvlView({ state, ask }: PageProps) {
   const [id, setId] = useState('')
-  const search = /^\d+$/.test(id) ? ask<SearchData>('SEARCH', id) : null
+  const search = /^[a-z]{1,2}\d+$/i.test(id) ? ask<SearchData>('SEARCH', id) : null
   return (
     <>
       <label className="field inline">
         Find an ID
-        <input inputMode="numeric" value={id} onChange={(event) => setId(event.target.value.trim())} />
+        <input placeholder="EQ1" value={id} onChange={(event) => setId(event.target.value.trim())} />
         {search && state.avl && (
           <span className="muted">
             {search.ok ? 'Found' : 'Not found'} after {search.data.treePath.length} of {state.incidents.length} nodes
@@ -172,7 +172,7 @@ const structures: Structure[] = [
     draw: ({ state }) => (
       <Chain
         firstLabel="head"
-        items={state.incidents.map((item) => ({ key: item.id, title: `#${item.id}`, text: item.type }))}
+        items={state.incidents.map((item) => ({ key: item.id, title: item.id, text: item.type }))}
       />
     ),
   },
@@ -187,7 +187,7 @@ const structures: Structure[] = [
         lastLabel="rear"
         items={state.queue.map((id) => ({
           key: id,
-          title: `#${id}`,
+          title: id,
           text: state.incidents.find((item) => item.id === id)!.type,
         }))}
       />
@@ -217,7 +217,7 @@ const structures: Structure[] = [
           <div className="heap-array">
             <h4>The same heap as an array</h4>
             <ol start={0}>
-              {state.heap.map((id, index) => <li key={id}><small>{index}</small>#{id}</li>)}
+              {state.heap.map((id, index) => <li key={id}><small>{index}</small>{id}</li>)}
             </ol>
           </div>
         )}

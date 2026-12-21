@@ -19,14 +19,15 @@ const urgencyNames = ['Low', 'Moderate', 'High', 'Severe', 'Critical']
 
 export default function IncidentForm({ target, state, run, onSaved, onClose }: Props) {
   const editing = 'incident' in target ? target.incident : null
-  const nextId = Math.max(0, ...state.incidents.map((incident) => incident.id)) + 1
 
-  const [id, setId] = useState(String(editing?.id ?? nextId))
   const [type, setType] = useState(editing?.type ?? 'Building Fire')
   const [location, setLocation] = useState(editing?.location ?? ('location' in target ? target.location : 0))
   const [urgency, setUrgency] = useState(editing?.urgency ?? 3)
   const [details, setDetails] = useState(editing?.details ?? '')
   const [error, setError] = useState('')
+  // The engine gives the number, one count for each type
+  const leaf = state.tree.children.flatMap((group) => group.children).find((item) => item.name === type)!
+  const id = editing?.type === type ? editing.id : leaf.nextId
   const dialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -37,7 +38,8 @@ export default function IncidentForm({ target, state, run, onSaved, onClose }: P
     event.preventDefault()
     const time = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
     // The C++ engine checks the fields
-    const answer = run(editing ? 'UPDATE' : 'ADD', id.trim(), type, location, urgency, details.trim(), time)
+    const fields = [type, location, urgency, details.trim(), time]
+    const answer = editing ? run('UPDATE', editing.id, ...fields) : run('ADD', ...fields)
     if (answer.ok) onSaved(answer.message)
     else setError(answer.message)
   }
@@ -46,19 +48,14 @@ export default function IncidentForm({ target, state, run, onSaved, onClose }: P
     <dialog ref={dialog} className="form-dialog" aria-labelledby="form-title" onClose={onClose}>
       <form onSubmit={submit}>
         <div className="section-title">
-          <h2 id="form-title">{editing ? `Edit incident #${editing.id}` : 'Report incident'}</h2>
+          <h2 id="form-title">{editing ? `Edit incident ${editing.id}` : 'Report incident'}</h2>
           <button type="button" className="icon-button" aria-label="Close" onClick={onClose}><X size={18} /></button>
         </div>
 
         <div className="form-row">
           <label className="field">
-            Incident ID
-            <input
-              value={id}
-              inputMode="numeric"
-              disabled={editing !== null}
-              onChange={(event) => setId(event.target.value)}
-            />
+            Report no.
+            <input value={id} disabled />
           </label>
           <label className="field">
             Type
