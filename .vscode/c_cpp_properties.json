@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "configurations": [
+    {
+      "name": "MEHFOOZ",
+      "includePath": [
+        "${workspaceFolder}/cpp/include",
+        "${workspaceFolder}/cpp/include/structures"
+      ],
+      "compilerPath": "g++",
+      "cppStandard": "c++14"
+    }
+  ]
+}

@@ -384,7 +384,7 @@ static void testOperations() {
     simulator.loadScenario("FIRE");   // F1 Building Fire at I-10 Markaz, urgency 5
     int before = simulator.getIncidents().size();
     Result spread = simulator.spreadStep("13:30");
-    check(spread.ok && simulator.getIncidents().size() > (size_t)before, "spread: fire reaches a neighbour");
+    check(spread.ok && simulator.getIncidents().size() > before, "spread: fire reaches a neighbour");
 
     Evacuation report;
     int people = simulator.peopleAt(13);
@@ -409,7 +409,7 @@ static void testOperations() {
     int incidents = simulator.getIncidents().size();
     Result answered = simulator.answerCall(true, "13:40");
     simulator.answerCall(false, "13:41");
-    check(busy && answered.ok && simulator.getIncidents().size() == (size_t)incidents + 1 &&
+    check(busy && answered.ok && simulator.getIncidents().size() == incidents + 1 &&
           simulator.getCalls().size() == CallQueue::CAPACITY - 2, "calls: busy line, accept and reject");
 
     Tour tour = simulator.planTour(3);   // G-7 Fire Station
